@@ -37,6 +37,41 @@ test("les événements Messenger simulés sont disponibles", () => {
   assert.equal(received[4].reason, "test");
 });
 
+test("listen() distribue chaque événement au bon callback", () => {
+  const fca = createGoatFCA();
+  const received = [];
+  fca.listen({
+    message: (event) => received.push(["message", event.message.text]),
+    reaction: (event) => received.push(["reaction", event.reaction]),
+    all: (event) => received.push(["all", event.type])
+  });
+  fca.adapter.simulateIncoming({ senderId: "u1", text: "Salut" });
+  fca.adapter.simulateReaction({ senderId: "u1", messageId: "m1", reaction: "👍" });
+  assert.deepEqual(received, [
+    ["message", "Salut"],
+    ["all", "message"],
+    ["reaction", "👍"],
+    ["all", "reaction"]
+  ]);
+});
+
+test("listen() retourne une fonction stop() qui désabonne les événements", () => {
+  const fca = createGoatFCA();
+  let count = 0;
+  const stop = fca.listen({ message: () => count++ });
+  fca.adapter.simulateIncoming({ senderId: "u1", text: "avant" });
+  stop();
+  stop();
+  fca.adapter.simulateIncoming({ senderId: "u1", text: "après" });
+  assert.equal(count, 1);
+});
+
+test("listen() refuse les événements inconnus et les callbacks invalides", () => {
+  const fca = createGoatFCA();
+  assert.throws(() => fca.listen({ unknown: () => {} }), /inconnu/);
+  assert.throws(() => fca.listen({ message: "pas une fonction" }), /fonction/);
+});
+
 test("le bridge transmet le message à GOATBOT et permet de répondre", async () => {
   const fca = createGoatFCA();
   let handled;
