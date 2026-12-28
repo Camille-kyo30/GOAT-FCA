@@ -3,15 +3,18 @@
 const clientModule = require("./src/client");
 const { createMockAdapter, MockAdapter, EVENT_NAMES } = require("./src/adapters/mock");
 const { createGoatBotBridge } = require("./src/goatbot-bridge");
+const { createListener } = require("./src/listener");
 
 function createGoatFCA(options = {}) {
   const adapter = options.adapter || createMockAdapter();
   const client = clientModule.createClient({ adapter });
+  const listen = createListener(adapter);
 
   return {
     client,
     adapter,
     events: EVENT_NAMES,
+    listen,
     createGoatBotBridge: (bridgeOptions = {}) =>
       createGoatBotBridge({ ...bridgeOptions, client }),
     connectGoatBot: (bridgeOptions = {}) => {
