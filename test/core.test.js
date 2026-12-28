@@ -2,53 +2,46 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {
-  createClient,
-  verifyWebhook,
-  verifySignature,
-  parseWebhookEvents,
-  createGoatBotBridge
-} = require("../");
+const { createGoatFCA, createMockAdapter, createGoatBotBridge } = require("../");
 
-test("verifyWebhook accepts the configured verification token", () => {
-  assert.equal(verifyWebhook("subscribe", "secret", "secret", "123"), "123");
-  assert.equal(verifyWebhook("subscribe", "wrong", "secret", "123"), null);
+test("GOAT-FCA crée un client avec adaptateur simulé par défaut", async () => {
+  const fca = createGoatFCA();
+  const result = await fca.client.sendText("test-user", "Salut");
+  assert.equal(result.ok, true);
+  assert.equal(result.simulated, true);
+  assert.equal(fca.adapter.sentMessages.length, 1);
 });
 
-test("parseWebhookEvents normalizes Messenger message events", () => {
-  const events = parseWebhookEvents({
-    object: "page",
-    entry: [{ messaging: [{ sender: { id: "PSID_1" }, message: { text: "Salut" }, timestamp: 10 }] }]
-  });
-  assert.equal(events.length, 1);
-  assert.equal(events[0].senderId, "PSID_1");
-  assert.equal(events[0].message.text, "Salut");
+test("l'adaptateur simule la réception d'un message", () => {
+  const adapter = createMockAdapter();
+  let received;
+  adapter.onMessage((event) => { received = event; });
+  adapter.simulateIncoming({ senderId: "user-1", text: "Bonjour" });
+  assert.equal(received.senderId, "user-1");
+  assert.equal(received.message.text, "Bonjour");
 });
 
-test("parseWebhookEvents ignores non-Page payloads", () => {
-  assert.deepEqual(parseWebhookEvents({ object: "user", entry: [] }), []);
-});
-
-test("verifySignature rejects missing signature inputs", () => {
-  assert.equal(verifySignature(Buffer.from("{}"), null, "app-secret"), false);
-});
-
-test("createClient requires a Page access token", () => {
-  assert.throws(() => createClient({}), /PAGE_ACCESS_TOKEN/);
-});
-
-test("GOATBOT bridge forwards message and reply callback", async () => {
-  let sent;
-  const client = { sendText: async (id, text) => { sent = { id, text }; } };
-  const bridge = createGoatBotBridge({
-    client,
+test("le bridge transmet le message à GOATBOT et permet de répondre", async () => {
+  const fca = createGoatFCA();
+  let handled;
+  fca.connectGoatBot({
     onMessage: async ({ senderId, text, reply }) => {
-      assert.equal(senderId, "PSID_2");
-      assert.equal(text, "Ping");
-      await reply("Pong");
+      handled = { senderId, text };
+      await reply("Réponse de test");
     }
   });
 
-  await bridge({ senderId: "PSID_2", message: { text: "Ping" } });
-  assert.deepEqual(sent, { id: "PSID_2", text: "Pong" });
+  fca.adapter.simulateIncoming({ senderId: "user-2", text: "Ping" });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(handled, { senderId: "user-2", text: "Ping" });
+  assert.equal(fca.adapter.sentMessages[0].text, "Réponse de test");
+});
+
+test("le client refuse un adaptateur incomplet", () => {
+  assert.throws(() => createGoatFCA({ adapter: {} }), /adapter/);
+});
+
+test("le bridge refuse un gestionnaire manquant", () => {
+  const fca = createGoatFCA();
+  assert.throws(() => createGoatBotBridge({ client: fca.client }), /onMessage/);
 });
