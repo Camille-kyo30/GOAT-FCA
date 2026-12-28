@@ -22,7 +22,14 @@ function createGoatFCA(options = {}) {
         throw new Error("Cet adaptateur ne fournit pas onAnyEvent().");
       }
       const handler = createGoatBotBridge({ ...bridgeOptions, client });
-      return adapter.onAnyEvent(handler);
+      return adapter.onAnyEvent((event) => {
+        Promise.resolve(handler(event)).catch((error) => {
+          // Événement dédié pour éviter les rejets non gérés du gestionnaire async.
+          if (typeof adapter.emit === "function") {
+            adapter.emit("bridge:error", error, event);
+          }
+        });
+      });
     }
   };
 }
