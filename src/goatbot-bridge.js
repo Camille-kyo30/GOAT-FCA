@@ -1,20 +1,17 @@
 "use strict";
 
-/**
- * Adapts normalized GOAT-FCA webhook events to a GOATBOT V3 message handler.
- * The handler is supplied by the bot project because GOATBOT forks expose
- * different internal command-handler interfaces.
- */
+/** Relie les événements normalisés au gestionnaire GOATBOT V3. */
 function createGoatBotBridge({ client, onMessage, onEvent } = {}) {
   if (!client || typeof client.sendText !== "function") {
-    throw new TypeError("client must be a GOAT-FCA client.");
+    throw new TypeError("client doit être un client GOAT-FCA.");
   }
   if (typeof onMessage !== "function") {
-    throw new TypeError("onMessage must be your GOATBOT V3 message-handler function.");
+    throw new TypeError("onMessage doit être une fonction.");
   }
 
   return async function handleMessengerEvent(event) {
     if (typeof onEvent === "function") await onEvent(event);
+    if (event?.type && event.type !== "message") return;
     if (!event?.message || !event.senderId) return;
 
     const text = event.message.text || "";
