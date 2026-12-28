@@ -19,7 +19,7 @@ cd GOAT-FCA
 npm install
 ```
 
-GOAT-FCA currently uses Node.js built-in `fetch`; no HTTP dependency is required.
+GOAT-FCA uses Node.js built-in `fetch`; no HTTP dependency is required.
 
 ## Quick start
 
@@ -79,36 +79,49 @@ The router verifies the webhook challenge and, when `META_APP_SECRET` is configu
 
 ## GOATBOT V3 bridge
 
-GOAT-FCA provides normalized events. Connect those events to your bot's existing command handler rather than assuming a specific GOATBOT V3 internal function:
+GOAT-FCA exports `createGoatBotBridge({ client, onMessage, onEvent? })`. It converts incoming webhook messages into a simple object with `senderId`, `text`, and a `reply(answer)` function.
 
 ```js
-const { createWebhookRouter } = require("./");
+const {
+  createClient,
+  createWebhookRouter,
+  createGoatBotBridge
+} = require("./");
 const express = require("express");
 
-const app = express();
+const api = createClient({ pageAccessToken: process.env.PAGE_ACCESS_TOKEN });
 
+// Connect this callback to the real message/command handler in your GOATBOT V3 fork.
+async function goatbotV3MessageHandler(message) {
+  if (message.text.toLowerCase() === "ping") {
+    await message.reply("Pong depuis GOAT-FCA !");
+  }
+}
+
+const handleEvent = createGoatBotBridge({
+  client: api,
+  onMessage: goatbotV3MessageHandler
+});
+
+const app = express();
 app.use("/webhook", createWebhookRouter(express, {
   verifyToken: process.env.VERIFY_TOKEN,
   appSecret: process.env.META_APP_SECRET,
-  onEvent: async (event) => {
-    if (!event.message || !event.senderId) return;
-
-    const text = event.message.text || "";
-    if (!text) return;
-
-    // Replace this callback with the message-handler interface
-    // that your GOATBOT V3 project actually exposes.
-    await goatbotMessageHandler({
-      senderId: event.senderId,
-      text,
-      reply: (answer) => api.sendText(event.senderId, answer)
-    });
-  }
+  onEvent: handleEvent,
+  onError: console.error
 }));
-
+app.listen(process.env.PORT || 3000);
 ```
 
-The `goatbotMessageHandler` and `api` identifiers above must be connected to your real GOATBOT V3 code; they are intentionally not guessed by this library.
+The example handler is a demonstration. The exact integration point must be connected to the actual GOATBOT V3 command handler; different forks use different internal interfaces. See `examples/goatbot-v3.js`.
+
+## Tests
+
+Run the built-in test suite with:
+
+```bash
+npm test
+```
 
 ## Public API
 
@@ -123,6 +136,7 @@ The `goatbotMessageHandler` and `api` identifiers above must be connected to you
 - `verifyWebhook(mode, token, expectedToken, challenge)`
 - `verifySignature(rawBody, signatureHeader, appSecret)`
 - `parseWebhookEvents(body)`
+- `createGoatBotBridge({ client, onMessage, onEvent? })`
 
 ## Important
 
