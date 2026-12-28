@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>GOAT-FCA Tester</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080d1a;--panel:#111a2d;--panel2:#0d1526;--line:#24314b;--text:#eef3ff;--muted:#91a0bd;--purple:#8b5cf6;--blue:#38bdf8;--green:#34d399;--red:#fb7185}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#1c2450 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{width:min(1100px,100%);margin:auto;padding:24px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--blue));display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 8px 30px #6d55ff44}.eyebrow{font-size:11px;letter-spacing:.16em;color:#a5b4fc;font-weight:800}.brand h1{font-size:22px;margin:0;letter-spacing:-.04em}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}.pill{border:1px solid #276b57;background:#0b2b26;color:#86efac;padding:7px 10px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}
+    .hero{border:1px solid #38436b;background:linear-gradient(120deg,#171d3a,#111a2d 70%);padding:20px;border-radius:20px;margin-bottom:16px}.hero h2{font-size:20px;margin:0 0 5px}.hero p{color:#b8c4df;margin:0;font-size:13px}.notice{display:flex;gap:9px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:12px;background:#2c2115;border:1px solid #76502a;color:#fbd38d;font-size:12px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat,.card{background:linear-gradient(180deg,#131d31,#0f1728);border:1px solid var(--line);border-radius:16px}.stat{padding:13px}.stat small{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:23px;margin-top:2px}
+    .layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{padding:17px;min-width:0}.card h3{font-size:14px;margin:0 0 13px;letter-spacing:.01em}.field{margin-bottom:12px}.field label{display:block;font-size:11px;color:#b4c0d8;margin-bottom:6px;font-weight:700}.field input,.field select,.field textarea{width:100%;background:#091121;border:1px solid #2a3854;border-radius:10px;padding:11px 12px;color:var(--text);font:inherit;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8b5cf622}.field textarea{min-height:82px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button{border:0;border-radius:10px;padding:11px 14px;color:white;background:linear-gradient(100deg,#7c3aed,#4f46e5);font-weight:800;font-size:12px;cursor:pointer}button:active{transform:translateY(1px)}button.secondary{background:#202d46;border:1px solid #344461;color:#dce7ff}button.ghost{background:transparent;border:1px solid #344461;color:#aebbd4}.actions{display:flex;flex-wrap:wrap;gap:8px}.quick{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}.quick button{padding:8px 10px;font-size:11px;background:#202b45;border:1px solid #344461;color:#cbd5e1}
+    .loghead{display:flex;justify-content:space-between;align-items:center;gap:8px}.log{height:330px;overflow:auto;background:#070c17;border:1px solid #1e2a40;border-radius:12px;padding:10px;font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}.entry{padding:7px 4px;border-bottom:1px solid #172238;overflow-wrap:anywhere}.entry:last-child{border:0}.time{color:#70809f}.tag{display:inline-block;border-radius:5px;padding:1px 6px;margin:0 4px;background:#29204a;color:#c4b5fd}.tag.ok{background:#10372d;color:#86efac}.tag.warn{background:#402716;color:#fcd34d}.empty{color:#667692;text-align:center;padding:40px 8px}.result{margin-top:10px;padding:10px;border-radius:10px;background:#0b2030;border:1px solid #1d4960;color:#9ddcf7;font-size:12px;display:none}.foot{margin-top:18px;text-align:center;color:#71809c;font-size:11px}
+    @media(max-width:720px){.wrap{padding:18px 12px 36px}.top{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:20px}.hero{padding:16px}.brand h1{font-size:20px}.log{height:250px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">G</div><div><div class="eyebrow">GOAT DEVELOPMENT TEAM</div><h1>GOAT-FCA Tester</h1><p>Laboratoire de test des événements</p></div></div>
+    <div class="pill">● MODE SIMULATION</div>
+  </header>
+  <section class="hero">
+    <h2>Teste ton système GOAT-FCA</h2>
+    <p>Déclenche des événements fictifs, vérifie leur réception par le gestionnaire <b>listen()</b> et observe les réponses dans le journal.</p>
+    <div class="notice"><span>⚠</span><span><b>Environnement isolé :</b> ce site ne se connecte pas à Facebook et ne demande aucun mot de passe, cookie ou fichier fbstate. Les tests sont simulés dans ton navigateur.</span></div>
+  </section>
+  <section class="stats">
+    <div class="stat"><small>Événements reçus</small><strong id="countEvents">0</strong></div>
+    <div class="stat"><small>Messages simulés</small><strong id="countMessages">0</strong></div>
+    <div class="stat"><small>Écoute</small><strong id="listenState" style="color:var(--green);font-size:16px">ACTIVE</strong></div>
+  </section>
+  <main class="layout">
+    <section class="card">
+      <h3>01 / Simuler un événement entrant</h3>
+      <div class="field"><label for="eventType">TYPE D'ÉVÉNEMENT</label><select id="eventType"><option value="message">message</option><option value="message_reply">message_reply</option><option value="reaction">reaction</option><option value="typing">typing</option><option value="disconnect">disconnect</option></select></div>
+      <div class="row">
+        <div class="field"><label for="threadId">ID DE DISCUSSION FICTIF</label><input id="threadId" value="thread-demo-001"></div>
+        <div class="field"><label for="senderId">ID EXPÉDITEUR FICTIF</label><input id="senderId" value="user-demo-001"></div>
+      </div>
+      <div class="field"><label for="messageText">CONTENU DU MESSAGE</label><textarea id="messageText" placeholder="Écris un message de test…">Bonjour GOAT-FCA !</textarea></div>
+      <div class="quick"><button data-event="message">+ Message</button><button data-event="message_reply">+ Réponse</button><button data-event="reaction">+ Réaction</button><button data-event="typing">+ Saisie</button><button data-event="disconnect">+ Déconnexion</button></div>
+      <div class="actions"><button id="simulateBtn">Lancer le test</button><button class="secondary" id="pauseBtn">Mettre en pause</button></div>
+      <div class="result" id="eventResult"></div>
+    </section>
+    <section class="card">
+      <h3>02 / Tester l'envoi d'un message</h3>
+      <div class="field"><label for="recipient">DESTINATAIRE FICTIF</label><input id="recipient" value="thread-demo-001"></div>
+      <div class="field"><label for="outgoingText">MESSAGE À ENVOYER</label><textarea id="outgoingText">GOAT-FCA fonctionne correctement !</textarea></div>
+      <div class="actions"><button id="sendBtn">Envoyer en simulation</button><button class="ghost" id="clearBtn">Effacer le journal</button></div>
+      <div class="result" id="sendResult"></div>
+      <p style="font-size:11px;color:var(--muted);margin:14px 0 0">L'envoi est enregistré uniquement dans le journal de cette page. Aucun message réel n'est envoyé.</p>
+    </section>
+    <section class="card" style="grid-column:1/-1">
+      <div class="loghead"><h3>03 / Journal des événements</h3><span class="pill" id="logStatus">EN ATTENTE</span></div>
+      <div class="log" id="log"><div class="empty">Aucun événement pour le moment.<br>Lance ton premier test ci-dessus.</div></div>
+    </section>
+  </main>
+  <div class="foot">GOAT-FCA Tester · GOAT DEVELOPMENT TEAM · Version de test 1.0</div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const EVENT_NAMES = ["message","message_reply","reaction","typing","disconnect"];
+  let active = true, events = 0, messages = 0;
+  const listeners = new Set();
+  function onAnyEvent(fn){ listeners.add(fn); return () => listeners.delete(fn); }
+  function listen(handlers = {}) {
+    return onAnyEvent(event => {
+      const fn = handlers[event.type];
+      if (typeof fn === "function") fn(event);
+      if (typeof handlers.all === "function") handlers.all(event);
+    });
+  }
+  function addLog(type, text, tone="") {
+    const log = $("log");
+    if (log.querySelector(".empty")) log.innerHTML = "";
+    const item = document.createElement("div");
+    item.className = "entry";
+    const time = new Date().toLocaleTimeString("fr-FR");
+    const safeText = String(text).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+    item.innerHTML = '<span class="time">['+time+']</span> <span class="tag '+tone+'">'+type+'</span> '+safeText;
+    log.prepend(item);
+    $("logStatus").textContent = "ACTIF";
+  }
+  const stop = listen({
+    message: e => addLog("message", "Message reçu : "+e.text, "ok"),
+    message_reply: e => addLog("message_reply", "Réponse reçue : "+e.text, "ok"),
+    reaction: e => addLog("reaction", "Réaction : "+e.text, "warn"),
+    typing: e => addLog("typing", "Notification de saisie reçue"),
+    disconnect: e => addLog("disconnect", "Événement de déconnexion simulé", "warn"),
+    all: e => {
+      events++;
+      if (e.type === "message" || e.type === "message_reply") messages++;
+      $("countEvents").textContent = events;
+      $("countMessages").textContent = messages;
+    }
+  });
+  function emit(type) {
+    if (!active) { addLog("PAUSE", "L'écoute est en pause.", "warn"); return; }
+    if (!EVENT_NAMES.includes(type)) return;
+    const event = {
+      type,
+      senderId: $("senderId").value.trim() || "user-demo",
+      threadId: $("threadId").value.trim() || "thread-demo",
+      text: $("messageText").value.trim(),
+      timestamp: Date.now(),
+      simulated: true
+    };
+    for (const fn of [...listeners]) {
+      try { fn(event); } catch (err) { addLog("ERREUR", err.message, "warn"); }
+    }
+    $("eventResult").style.display = "block";
+    $("eventResult").textContent = "✓ Événement « "+type+" » transmis au gestionnaire listen().";
+  }
+  $("simulateBtn").addEventListener("click", () => emit($("eventType").value));
+  document.querySelectorAll("[data-event]").forEach(btn => btn.addEventListener("click", () => {
+    $("eventType").value = btn.dataset.event; emit(btn.dataset.event);
+  }));
+  $("pauseBtn").addEventListener("click", () => {
+    active = !active;
+    $("pauseBtn").textContent = active ? "Mettre en pause" : "Reprendre l'écoute";
+    $("listenState").textContent = active ? "ACTIVE" : "PAUSE";
+    $("listenState").style.color = active ? "var(--green)" : "var(--red)";
+    addLog(active ? "REPRISE" : "PAUSE", active ? "Écoute réactivée." : "Écoute suspendue.");
+  });
+  $("sendBtn").addEventListener("click", () => {
+    const to = $("recipient").value.trim(), text = $("outgoingText").value.trim();
+    if (!to || !text) { $("sendResult").style.display="block"; $("sendResult").textContent="Saisis un destinataire et un message."; return; }
+    messages++; $("countMessages").textContent=messages;
+    addLog("sendText", "Message simulé vers "+to+" : "+text, "ok");
+    $("sendResult").style.display="block"; $("sendResult").textContent="✓ Message simulé ajouté au journal. Aucun envoi réel.";
+  });
+  $("clearBtn").addEventListener("click", () => {
+    $("log").innerHTML='<div class="empty">Journal vidé.<br>Tu peux lancer un nouveau test.</div>';
+    $("eventResult").style.display="none"; $("sendResult").style.display="none";
+    $("logStatus").textContent="EN ATTENTE";
+  });
+})();
+</script>
+</body>
+</html>
