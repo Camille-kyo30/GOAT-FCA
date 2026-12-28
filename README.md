@@ -4,26 +4,25 @@
 
 ## État actuel
 
-GOAT-FCA utilise maintenant une architecture indépendante du transport :
+GOAT-FCA dispose d'un client indépendant du transport et d'un adaptateur de simulation locale.
 
 - `src/client.js` : fonctions communes du client.
-- `src/adapters/mock.js` : adaptateur simulé pour les tests locaux.
-- `src/goatbot-bridge.js` : liaison entre les événements entrants et le gestionnaire de commandes GOATBOT V3.
+- `src/adapters/mock.js` : adaptateur simulé et événements de test.
+- `src/goatbot-bridge.js` : liaison avec le gestionnaire de commandes GOATBOT V3.
 - `index.js` : point d'entrée public.
+- `test/core.test.js` : tests automatisés.
 
-**Important :** l'adaptateur fourni est une simulation locale. Il ne se connecte pas à Facebook, n'envoie pas de vrais messages et ne charge aucun fichier de session ou cookie. Aucun mécanisme de connexion à un compte personnel n'est inclus.
-
-## Prérequis
-
-- Node.js 18 ou plus récent
-- Git
+**Important :** l'adaptateur actuel est une simulation locale. Il ne se connecte pas à Facebook et n'envoie aucun vrai message. Aucun cookie ni fichier de session n'est chargé.
 
 ## Installation
+
+Node.js 18+ est requis.
 
 ```bash
 git clone https://github.com/Camille-kyo30/GOAT-FCA.git
 cd GOAT-FCA
 npm install
+npm test
 ```
 
 ## Démarrage rapide
@@ -33,30 +32,59 @@ const { createGoatFCA } = require("./");
 
 const fca = createGoatFCA();
 
-// Message simulé : rien n'est envoyé sur Facebook.
 fca.client.sendText("utilisateur-test", "Bonjour !")
-  .then(console.log)
-  .catch(console.error);
+  .then(console.log);
 ```
 
-## Tester la réception d'un message
+Toutes les opérations de cet exemple sont simulées localement.
+
+## Événements disponibles
+
+Les noms d'événements exposés actuellement sont :
+
+- `message` : nouveau message.
+- `message_reply` : réponse simulée à un message.
+- `reaction` : réaction simulée.
+- `typing` : état de saisie simulé.
+- `disconnect` : déconnexion de l'adaptateur simulé.
+
+## Tester les événements
 
 ```js
 const { createGoatFCA } = require("./");
 
 const fca = createGoatFCA();
 
-fca.adapter.onMessage((event) => {
-  console.log("Message reçu :", event.message.text);
+fca.adapter.onAnyEvent((event) => {
+  console.log("Événement :", event.type, event);
 });
 
 fca.adapter.simulateIncoming({
   senderId: "utilisateur-test",
-  text: "Bonjour GOATBOT"
+  text: "Bonjour"
 });
+
+fca.adapter.simulateReply({
+  senderId: "utilisateur-test",
+  messageId: "message-1",
+  text: "Ma réponse"
+});
+
+fca.adapter.simulateReaction({
+  senderId: "utilisateur-test",
+  messageId: "message-1",
+  reaction: "👍"
+});
+
+fca.adapter.simulateTyping({
+  senderId: "utilisateur-test",
+  isTyping: true
+});
+
+fca.adapter.disconnect("fin du test");
 ```
 
-## Relier le bridge à GOATBOT V3
+## Connexion au gestionnaire GOATBOT V3
 
 ```js
 const { createGoatFCA } = require("./");
@@ -64,6 +92,9 @@ const { createGoatFCA } = require("./");
 const fca = createGoatFCA();
 
 fca.connectGoatBot({
+  onEvent: (event) => {
+    console.log("Événement reçu :", event.type);
+  },
   onMessage: async ({ senderId, text, reply }) => {
     if (text.toLowerCase() === "ping") {
       await reply("Pong depuis GOAT-FCA !");
@@ -71,41 +102,21 @@ fca.connectGoatBot({
   }
 });
 
-// Simule un message entrant pour vérifier le branchement.
 fca.adapter.simulateIncoming({
   senderId: "utilisateur-test",
   text: "ping"
 });
 ```
 
-Le callback `onMessage` doit ensuite être raccordé au gestionnaire réel de commandes de ta version GOATBOT V3.
+Le callback `onMessage` doit être raccordé au véritable gestionnaire de commandes de ta version GOATBOT V3.
 
-## Adaptateurs
+## Créer un adaptateur
 
-Un adaptateur est un objet qui fournit les méthodes de transport utilisées par `MessengerClient`, par exemple `sendText()`. Tu peux injecter ton propre adaptateur :
+Tu peux injecter un adaptateur personnalisé qui fournit les méthodes de transport utilisées par `MessengerClient`. Les intégrations réelles doivent employer des interfaces et des mécanismes d'accès autorisés par le service concerné.
 
-```js
-const { createGoatFCA } = require("./");
+Ne publie jamais de mots de passe, cookies, jetons ou secrets dans le dépôt.
 
-const adapter = {
-  async sendText(recipientId, text) {
-    // Implémentation du transport autorisé de ton application.
-    return { ok: true, recipientId, text };
-  }
-};
-
-const fca = createGoatFCA({ adapter });
-```
-
-Le développement d'un adaptateur réel doit respecter les règles et les mécanismes d'accès autorisés par le service concerné. Ne place jamais de mot de passe, cookie, jeton ou secret dans le dépôt GitHub.
-
-## Tests
-
-```bash
-npm test
-```
-
-## Fonctions publiques
+## API publique
 
 - `createGoatFCA({ adapter? })`
 - `createClient({ adapter })`
@@ -116,7 +127,12 @@ npm test
 - `client.markSeen(recipientId)`
 - `client.getUserInfo(userId)`
 - `adapter.onMessage(callback)`
-- `adapter.simulateIncoming({ senderId, text })`
+- `adapter.onAnyEvent(callback)`
+- `adapter.simulateIncoming(data)`
+- `adapter.simulateReply(data)`
+- `adapter.simulateReaction(data)`
+- `adapter.simulateTyping(data)`
+- `adapter.disconnect(reason)`
 - `fca.connectGoatBot({ onMessage, onEvent? })`
 
 ## Licence
