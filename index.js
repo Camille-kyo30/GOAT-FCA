@@ -7,6 +7,7 @@ const {
   verifySignature,
   parseWebhookEvents
 } = require("./src/webhook");
+const { createGoatBotBridge } = require("./src/goatbot-bridge");
 
 module.exports = {
   createClient,
@@ -14,5 +15,6 @@ module.exports = {
   createWebhookRouter,
   verifyWebhook,
   verifySignature,
-  parseWebhookEvents
+  parseWebhookEvents,
+  createGoatBotBridge
 };
