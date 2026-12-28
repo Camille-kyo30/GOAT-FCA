@@ -1,22 +1,21 @@
 {
   "name": "goat-fca",
-  "version": "0.1.0",
-  "description": "A lightweight JavaScript Messenger Platform client by GOAT DEVELOPMENT TEAM.",
+  "version": "0.2.0",
+  "description": "Transport-independent JavaScript Messenger client and test adapter by GOAT DEVELOPMENT TEAM.",
   "main": "index.js",
   "type": "commonjs",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test",
-    "example": "node examples/basic.js"
+    "test": "node --test"
   },
   "keywords": [
     "messenger",
     "facebook",
-    "meta",
-    "api",
-    "goat-fca"
+    "adapter",
+    "goat-fca",
+    "goatbot"
   ],
   "author": "GOAT DEVELOPMENT TEAM",
   "license": "MIT"
