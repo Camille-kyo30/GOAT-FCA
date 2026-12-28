@@ -1,7 +1,7 @@
 {
   "name": "goat-fca",
-  "version": "0.3.0",
-  "description": "Transport-independent JavaScript Messenger client with simulated events by GOAT DEVELOPMENT TEAM.",
+  "version": "0.4.0",
+  "description": "Transport-independent JavaScript Messenger client with event listener and simulated events by GOAT DEVELOPMENT TEAM.",
   "main": "index.js",
   "type": "commonjs",
   "engines": {
@@ -14,6 +14,7 @@
     "messenger",
     "adapter",
     "events",
+    "listener",
     "goat-fca",
     "goatbot"
   ],
