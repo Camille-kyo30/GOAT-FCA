@@ -1,8 +1,7 @@
 "use strict";
 
-// Entrée publique de GOAT-FCA : client indépendant + adaptateur injectable.
 const clientModule = require("./src/client");
-const { createMockAdapter, MockAdapter } = require("./src/adapters/mock");
+const { createMockAdapter, MockAdapter, EVENT_NAMES } = require("./src/adapters/mock");
 const { createGoatBotBridge } = require("./src/goatbot-bridge");
 
 function createGoatFCA(options = {}) {
@@ -12,14 +11,15 @@ function createGoatFCA(options = {}) {
   return {
     client,
     adapter,
+    events: EVENT_NAMES,
     createGoatBotBridge: (bridgeOptions = {}) =>
       createGoatBotBridge({ ...bridgeOptions, client }),
     connectGoatBot: (bridgeOptions = {}) => {
-      if (typeof adapter.onMessage !== "function") {
-        throw new Error("Cet adaptateur ne fournit pas onMessage().");
+      if (typeof adapter.onAnyEvent !== "function") {
+        throw new Error("Cet adaptateur ne fournit pas onAnyEvent().");
       }
       const handler = createGoatBotBridge({ ...bridgeOptions, client });
-      return adapter.onMessage(handler);
+      return adapter.onAnyEvent(handler);
     }
   };
 }
@@ -30,5 +30,6 @@ module.exports = {
   createGoatFCA,
   createMockAdapter,
   MockAdapter,
+  EVENT_NAMES,
   createGoatBotBridge
 };
