@@ -1,41 +1,34 @@
 "use strict";
 
-// Point d'entree public de GOAT-FCA.
-// Cette version utilise actuellement l'adaptateur officiel Meta Messenger
-// pour les Pages. Elle ne gere pas les sessions personnelles fbstate.
-
+// Entrée publique de GOAT-FCA : client indépendant + adaptateur injectable.
 const clientModule = require("./src/client");
-const webhookModule = require("./src/webhook");
+const { createMockAdapter, MockAdapter } = require("./src/adapters/mock");
 const { createGoatBotBridge } = require("./src/goatbot-bridge");
 
-/**
- * Cree une instance GOAT-FCA avec le transport configure.
- * Pour la version actuelle, fournir pageAccessToken ou PAGE_ACCESS_TOKEN.
- */
 function createGoatFCA(options = {}) {
-  const client = clientModule.createClient(options);
+  const adapter = options.adapter || createMockAdapter();
+  const client = clientModule.createClient({ adapter });
 
   return {
     client,
+    adapter,
     createGoatBotBridge: (bridgeOptions = {}) =>
-      createGoatBotBridge({ ...bridgeOptions, client })
+      createGoatBotBridge({ ...bridgeOptions, client }),
+    connectGoatBot: (bridgeOptions = {}) => {
+      if (typeof adapter.onMessage !== "function") {
+        throw new Error("Cet adaptateur ne fournit pas onMessage().");
+      }
+      const handler = createGoatBotBridge({ ...bridgeOptions, client });
+      return adapter.onMessage(handler);
+    }
   };
 }
 
 module.exports = {
-  // Client Messenger
   createClient: clientModule.createClient,
   MessengerClient: clientModule.MessengerClient,
-
-  // Facade principale
   createGoatFCA,
-
-  // Webhooks et evenements
-  createWebhookRouter: webhookModule.createWebhookRouter,
-  verifyWebhook: webhookModule.verifyWebhook,
-  verifySignature: webhookModule.verifySignature,
-  parseWebhookEvents: webhookModule.parseWebhookEvents,
-
-  // Liaison avec GOATBOT V3
+  createMockAdapter,
+  MockAdapter,
   createGoatBotBridge
 };
